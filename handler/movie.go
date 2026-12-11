@@ -2,6 +2,7 @@ package handler
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -9,6 +10,8 @@ import (
 )
 
 func (handler *Handler) GetMovieByID(ctx *gin.Context) {
+	log.Println(ctx.Get("claims"))
+
 	id, err := strconv.Atoi(ctx.Param("id"))
 	fmt.Println("ID:", id)
 	if err != nil {
