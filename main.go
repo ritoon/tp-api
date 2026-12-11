@@ -2,15 +2,14 @@ package main
 
 import (
 	"log"
-	"net/http"
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/ritoon/tp-api/config"
 	"github.com/ritoon/tp-api/data"
 	store "github.com/ritoon/tp-api/db"
 	"github.com/ritoon/tp-api/db/sqlite"
 	"github.com/ritoon/tp-api/handler"
-	"github.com/ritoon/tp-api/pkg/jwt"
 )
 
 //var Movies map[int]models.Movie = make(map[int]models.Movie)
@@ -46,22 +45,11 @@ func init() {
 
 func main() {
 	router := gin.Default()
-	handler := handler.NewHandler(db)
+	config, err := config.Load()
+	if err != nil {
+		log.Fatalf("unable to load config: %v", err)
+	}
 
-	router.POST("/login", handler.Login)
-
-	router.GET("/movies/:id", jwt.Validate("AllYourBase"), handler.GetMovieByID)
-
-	router.GET("/pong", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{
-			"message": "ping",
-		})
-	})
-	router.GET("/favicon.ico", func(c *gin.Context) {
-		// c.JSON(http.StatusOK, gin.H{
-		// 	"message": "pong",
-		// })
-	})
-
-	router.Run(":8081")
+	handler.New(db, router, config.JWTSecret)
+	router.Run(":" + config.Port)
 }
